@@ -1,0 +1,94 @@
+{
+  "auth": {
+    "login": "התחברות",
+    "logout": "התנתקות",
+    "register": "הרשמה",
+    "email": "דוא\"ל",
+    "username": "שם משתמש",
+    "password": "סיסמה",
+    "firstName": "שם פרטי",
+    "lastName": "שם משפחה",
+    "welcomeBack": "ברוכים השבים!",
+    "loginToContinue": "התחבר/י כדי להמשיך",
+    "noAccount": "אין לך חשבון?",
+    "hasAccount": "יש לך חשבון?",
+    "createAccount": "יצירת חשבון",
+    "loginButton": "כניסה",
+    "registerButton": "הרשמה"
+  },
+  "roles": {
+    "SUPER_ADMIN": "מנהל ראשי",
+    "DEPARTMENT_MANAGER": "מנהל מחלקה",
+    "EMPLOYEE": "עובד"
+  },
+  "departments": {
+    "title": "מחלקות",
+    "create": "צור מחלקה",
+    "marketing": "שיווק",
+    "customerService": "שירות לקוחות",
+    "sales": "מכירות"
+  },
+  "board": {
+    "title": "לוח",
+    "boards": "לוחות",
+    "createBoard": "צור לוח",
+    "viewAll": "צפה בכל הלוחות",
+    "newBoard": "לוח חדש",
+    "column": "עמודה",
+    "addColumn": "הוסף עמודה"
+  },
+  "card": {
+    "title": "משימה",
+    "newCard": "משימה חדשה",
+    "createCard": "צור משימה",
+    "assignee": "מוקצה",
+    "dueDate": "תאריך יעד",
+    "priority": "עדיפות",
+    "description": "תיאור",
+    "comments": "תגובות",
+    "addComment": "הוסף תגובה",
+    "attachments": "קבצים מצורפים",
+    "checklist": "רשימת משימות",
+    "activity": "פעילות",
+    "details": "פרטי משימה"
+  },
+  "priority": {
+    "LOW": "נמוכה",
+    "MEDIUM": "בינונית",
+    "HIGH": "גבוהה",
+    "URGENT": "דחופה"
+  },
+  "dashboard": {
+    "title": "לוח בקרה",
+    "overview": "סקירה כללית",
+    "myTasks": "המשימות שלי",
+    "teamPerformance": "ביצועי צוות",
+    "statistics": "סטטיסטיקות",
+    "overdueTasks": "משימות באיחור",
+    "completedToday": "הושלמו היום",
+    "inProgress": "בביצוע",
+    "totalTasks": "סה\"כ משימות"
+  },
+  "notifications": {
+    "title": "התראות",
+    "markAsRead": "סמן כנקרא",
+    "markAllAsRead": "סמן הכל כנקרא",
+    "noNotifications": "אין התראות חדשות"
+  },
+  "common": {
+    "save": "שמור",
+    "cancel": "בטל",
+    "delete": "מחק",
+    "edit": "ערוך",
+    "create": "צור",
+    "search": "חפש",
+    "filter": "סנן",
+    "loading": "טוען...",
+    "error": "שגיאה",
+    "success": "הצלחה",
+    "confirm": "אשר",
+    "back": "חזור",
+    "close": "סגור",
+    "submit": "שלח"
+  }
+}

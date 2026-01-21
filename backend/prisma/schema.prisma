@@ -1,0 +1,315 @@
+// Prisma Schema for Organizational Kanban Management System
+// Database: SQLite (simple, file-based, no setup required)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ORGANIZATION & HIERARCHY
+// ============================================================================
+
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  nameHe    String   // Hebrew name
+  logo      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  departments Department[]
+  users       User[]
+  assets      Asset[]
+}
+
+model Department {
+  id          String   @id @default(uuid())
+  name        String
+  nameHe      String   // Hebrew name
+  description String?
+  color       String?  // For UI differentiation (hex color)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  managerId String? @unique
+  manager   User?   @relation("DepartmentManager", fields: [managerId], references: [id])
+
+  users  User[]  @relation("DepartmentUsers")
+  boards Board[]
+}
+
+// ============================================================================
+// USERS & AUTHENTICATION
+// ============================================================================
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  username  String   @unique
+  password  String   // bcrypt hashed
+  firstName String
+  lastName  String
+  avatar    String?
+  role      Role     @default(EMPLOYEE)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  departmentId String?
+  department   Department? @relation("DepartmentUsers", fields: [departmentId], references: [id])
+
+  managedDepartment Department?  @relation("DepartmentManager")
+  createdBoards     Board[]      @relation("BoardCreator")
+  assignedCards     Card[]       @relation("CardAssignee")
+  createdCards      Card[]       @relation("CardCreator")
+  comments          Comment[]
+  activities        Activity[]
+  notifications     Notification[]
+  uploadedAssets    Asset[]      @relation("AssetUploader")
+  refreshTokens     RefreshToken[]
+}
+
+enum Role {
+  SUPER_ADMIN       // Full system control
+  DEPARTMENT_MANAGER // Department management
+  EMPLOYEE          // Basic user
+}
+
+// ============================================================================
+// KANBAN BOARDS
+// ============================================================================
+
+model Board {
+  id          String   @id @default(uuid())
+  title       String
+  titleHe     String   // Hebrew title
+  description String?
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  createdById String
+  createdBy   User   @relation("BoardCreator", fields: [createdById], references: [id])
+
+  columns Column[]
+  cards   Card[]
+}
+
+model Column {
+  id        String   @id @default(uuid())
+  title     String
+  titleHe   String   // Hebrew title
+  order     Int      // For sorting (0, 1, 2, etc.)
+  color     String?
+  limit     Int?     // WIP limit (optional)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  boardId String
+  board   Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  cards Card[]
+}
+
+model Card {
+  id             String    @id @default(uuid())
+  title          String
+  titleHe        String    // Hebrew title
+  description    String?
+  priority       Priority  @default(MEDIUM)
+  status         String    @default("todo")
+  dueDate        DateTime?
+  startDate      DateTime?
+  completedAt    DateTime?
+  order          Int       // Position in column (0, 1, 2, etc.)
+  estimatedHours Float?
+  actualHours    Float?
+  tags           String?   // Comma-separated tags
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  boardId String
+  board   Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  columnId String
+  column   Column @relation(fields: [columnId], references: [id], onDelete: Cascade)
+
+  assigneeId String?
+  assignee   User?   @relation("CardAssignee", fields: [assigneeId], references: [id])
+
+  createdById String
+  createdBy   User   @relation("CardCreator", fields: [createdById], references: [id])
+
+  comments    Comment[]
+  attachments CardAttachment[]
+  activities  Activity[]
+  checklists  Checklist[]
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+// ============================================================================
+// CARD FEATURES
+// ============================================================================
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cardId String
+  card   Card   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+}
+
+model Checklist {
+  id        String   @id @default(uuid())
+  title     String
+  titleHe   String
+  order     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cardId String
+  card   Card   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  items ChecklistItem[]
+}
+
+model ChecklistItem {
+  id          String   @id @default(uuid())
+  text        String
+  isCompleted Boolean  @default(false)
+  order       Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  checklistId String
+  checklist   Checklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================================
+// ASSET MANAGEMENT
+// ============================================================================
+
+model Asset {
+  id           String   @id @default(uuid())
+  filename     String
+  originalName String
+  mimeType     String
+  size         Int      // bytes
+  url          String   // Storage URL (relative path)
+  thumbnail    String?  // For images/videos
+  tags         String?  // Comma-separated tags
+  description  String?
+  uploadedAt   DateTime @default(now())
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  uploadedById String
+  uploadedBy   User   @relation("AssetUploader", fields: [uploadedById], references: [id])
+
+  cardAttachments CardAttachment[]
+}
+
+model CardAttachment {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  cardId String
+  card   Card   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  assetId String
+  asset   Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================================
+// ACTIVITY & NOTIFICATIONS
+// ============================================================================
+
+model Activity {
+  id          String       @id @default(uuid())
+  action      ActivityType
+  description String       // Hebrew description
+  metadata    String?      // JSON string for additional data
+  createdAt   DateTime     @default(now())
+
+  cardId String?
+  card   Card?  @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+}
+
+enum ActivityType {
+  CARD_CREATED
+  CARD_UPDATED
+  CARD_MOVED
+  CARD_ASSIGNED
+  CARD_COMPLETED
+  COMMENT_ADDED
+  ATTACHMENT_ADDED
+  DUE_DATE_CHANGED
+  CHECKLIST_UPDATED
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  title     String
+  titleHe   String           // Hebrew title
+  message   String
+  messageHe String           // Hebrew message
+  type      NotificationType
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  relatedCardId String?
+  metadata      String? // JSON string
+}
+
+enum NotificationType {
+  TASK_ASSIGNED
+  DUE_DATE_REMINDER
+  TASK_COMPLETED
+  COMMENT_MENTION
+  BOARD_UPDATE
+}
+
+// ============================================================================
+// AUTHENTICATION TOKENS
+// ============================================================================
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
