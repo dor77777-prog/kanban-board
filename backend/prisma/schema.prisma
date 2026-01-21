@@ -1,12 +1,12 @@
 // Prisma Schema for Organizational Kanban Management System
-// Database: SQLite (simple, file-based, no setup required)
+// Database: PostgreSQL (for production) or SQLite (for local development)
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -44,6 +44,8 @@ model Department {
 
   users  User[]  @relation("DepartmentUsers")
   boards Board[]
+
+  @@index([organizationId])
 }
 
 // ============================================================================
@@ -78,6 +80,10 @@ model User {
   notifications     Notification[]
   uploadedAssets    Asset[]      @relation("AssetUploader")
   refreshTokens     RefreshToken[]
+
+  @@index([organizationId])
+  @@index([departmentId])
+  @@index([email])
 }
 
 enum Role {
@@ -107,6 +113,9 @@ model Board {
 
   columns Column[]
   cards   Card[]
+
+  @@index([departmentId])
+  @@index([createdById])
 }
 
 model Column {
@@ -123,6 +132,9 @@ model Column {
   board   Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
 
   cards Card[]
+
+  @@index([boardId])
+  @@index([order])
 }
 
 model Card {
@@ -158,6 +170,12 @@ model Card {
   attachments CardAttachment[]
   activities  Activity[]
   checklists  Checklist[]
+
+  @@index([boardId])
+  @@index([columnId])
+  @@index([assigneeId])
+  @@index([createdById])
+  @@index([dueDate])
 }
 
 enum Priority {
@@ -182,6 +200,9 @@ model Comment {
 
   userId String
   user   User   @relation(fields: [userId], references: [id])
+
+  @@index([cardId])
+  @@index([userId])
 }
 
 model Checklist {
@@ -196,6 +217,8 @@ model Checklist {
   card   Card   @relation(fields: [cardId], references: [id], onDelete: Cascade)
 
   items ChecklistItem[]
+
+  @@index([cardId])
 }
 
 model ChecklistItem {
@@ -208,6 +231,8 @@ model ChecklistItem {
 
   checklistId String
   checklist   Checklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+
+  @@index([checklistId])
 }
 
 // ============================================================================
@@ -233,6 +258,9 @@ model Asset {
   uploadedBy   User   @relation("AssetUploader", fields: [uploadedById], references: [id])
 
   cardAttachments CardAttachment[]
+
+  @@index([organizationId])
+  @@index([uploadedById])
 }
 
 model CardAttachment {
@@ -244,6 +272,9 @@ model CardAttachment {
 
   assetId String
   asset   Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([cardId])
+  @@index([assetId])
 }
 
 // ============================================================================
@@ -262,6 +293,10 @@ model Activity {
 
   userId String
   user   User   @relation(fields: [userId], references: [id])
+
+  @@index([cardId])
+  @@index([userId])
+  @@index([createdAt])
 }
 
 enum ActivityType {
@@ -291,6 +326,10 @@ model Notification {
 
   relatedCardId String?
   metadata      String? // JSON string
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
 }
 
 enum NotificationType {
@@ -312,4 +351,8 @@ model RefreshToken {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
 }

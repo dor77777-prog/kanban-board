@@ -37,7 +37,7 @@
 
 ### Backend
 - **Node.js** + **Express** + **TypeScript**
-- **SQLite** + **Prisma ORM** (ללא התקנה!)
+- **PostgreSQL/SQLite** + **Prisma ORM**
 - **JWT** + **bcrypt** (אבטחה)
 - **Socket.io** (זמן אמת)
 
@@ -49,7 +49,23 @@
 - **Zustand** (auth state)
 - **Axios** (HTTP client)
 
-## 📦 התקנה והרצה
+## 🌐 פריסה לשרת חינמי (גישה מכל מקום!)
+
+**רוצה שכל הצוות יוכל לגשת למערכת מכל מחשב?**
+
+📖 **ראה את המדריך המלא:** [DEPLOYMENT.md](DEPLOYMENT.md)
+
+אנחנו ממליצים על **Render.com** - שירות חינמי שיאפשר לך:
+- ✅ גישה מכל מקום דרך URL (למשל: `https://uzoshop-kanban.onrender.com`)
+- ✅ PostgreSQL חינמי
+- ✅ HTTPS מאובטח
+- ✅ אפס עלות!
+
+המדריך מסביר צעד אחר צעד איך לפרוס את המערכת ב-5 דקות. 🚀
+
+---
+
+## 📦 התקנה והרצה מקומית (במחשב שלך)
 
 ### דרישות מקדימות
 - **Node.js 18+** (הורד מ-https://nodejs.org)
